@@ -136,6 +136,31 @@ class Database:
             )
 
     # ---------- Посещения ----------
+    def register_visit(self, membership_id: int, visit_date: str, note: str = "") -> int:
+        """Списывает посещение и создаёт запись в одной транзакции."""
+        with self.connect() as conn:
+            cur = conn.execute(
+                "UPDATE memberships SET visits_left = visits_left - 1 "
+                "WHERE id = ? AND visits_left > 0 "
+                "AND start_date <= ? AND end_date >= ?",
+                (membership_id, visit_date, visit_date),
+            )
+            if cur.rowcount != 1:
+                row = conn.execute(
+                    "SELECT start_date, end_date, visits_left FROM memberships WHERE id = ?",
+                    (membership_id,),
+                ).fetchone()
+                if row is None:
+                    raise ValueError("Абонемент не найден")
+                if not (row["start_date"] <= visit_date <= row["end_date"]):
+                    raise ValueError("Дата посещения вне срока действия абонемента")
+                raise ValueError("Закончились оплаченные посещения")
+            cur = conn.execute(
+                "INSERT INTO visits (membership_id, visit_date, note) VALUES (?, ?, ?)",
+                (membership_id, visit_date, note),
+            )
+            return cur.lastrowid
+
     def add_visit(self, membership_id: int, visit_date: str, note: str = "") -> int:
         with self.connect() as conn:
             cur = conn.execute(
@@ -157,5 +182,15 @@ class Database:
             ).fetchall()
 
     def delete_visit(self, vid: int) -> None:
+        """Удаляет посещение и возвращает списанное посещение в абонемент."""
         with self.connect() as conn:
+            row = conn.execute(
+                "SELECT membership_id FROM visits WHERE id = ?", (vid,)
+            ).fetchone()
+            if row is None:
+                return
             conn.execute("DELETE FROM visits WHERE id = ?", (vid,))
+            conn.execute(
+                "UPDATE memberships SET visits_left = visits_left + 1 WHERE id = ?",
+                (row["membership_id"],),
+            )

@@ -71,16 +71,7 @@ class FitnessService:
                        note: str = "") -> int:
         mid = validate_id(membership_id, "ID абонемента")
         d = validate_date(visit_date, "дата посещения")
-        memberships = {m["id"]: m for m in self.list_memberships()}
-        if mid not in memberships:
-            raise ValueError("Абонемент не найден")
-        m = memberships[mid]
-        if not (m["start_date"] <= d <= m["end_date"]):
-            raise ValueError("Дата посещения вне срока действия абонемента")
-        if m["visits_left"] <= 0:
-            raise ValueError("Закончились оплаченные посещения")
-        self.db.decrement_visits(mid)
-        return self.db.add_visit(mid, d, note.strip())
+        return self.db.register_visit(mid, d, note.strip())
 
     def list_visits(self):
         return self.db.get_visits()

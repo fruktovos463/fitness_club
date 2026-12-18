@@ -5,7 +5,7 @@ from typing import Tuple
 
 
 class ValidationError(Exception):
-    """Исключение при неверных входных данных."""
+    """Ошибка проверки пользовательских данных."""
 
 
 def validate_name(raw: str, field: str = "ФИО") -> str:
