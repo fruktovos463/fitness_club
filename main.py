@@ -1,7 +1,4 @@
-"""Точка входа приложения."""
-
 import argparse
-
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Система учёта абонементов фитнес-клуба")
@@ -17,7 +14,6 @@ def main() -> None:
     else:
         from app.gui import FitnessApp
         FitnessApp().mainloop()
-
 
 if __name__ == "__main__":
     main()

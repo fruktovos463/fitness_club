@@ -1,5 +1,3 @@
-"""Бизнес-логика: учёт абонементов, посещений, контроль сроков."""
-
 from datetime import date
 from typing import Dict, List, Optional
 
@@ -14,13 +12,11 @@ from .validators import (
     validate_visits_total,
 )
 
-
 class FitnessService:
     def __init__(self, db: Optional[Database] = None):
         self.db = db or Database()
         self.db.init_schema()
 
-    # ---------- Клиенты ----------
     def create_client(self, full_name: str, phone: str) -> int:
         return self.db.add_client(
             validate_name(full_name), validate_phone(phone)
@@ -39,7 +35,6 @@ class FitnessService:
     def remove_client(self, cid: int) -> None:
         self.db.delete_client(validate_id(cid, "ID клиента"))
 
-    # ---------- Абонементы ----------
     def create_membership(self, client_id: int, title: str, start_date: str,
                           end_date: str, visits_total: int, price: float) -> int:
         s, e = validate_date_range(start_date, end_date)
@@ -66,7 +61,6 @@ class FitnessService:
     def delete_membership(self, mid: int) -> None:
         self.db.delete_membership(validate_id(mid, "ID абонемента"))
 
-    # ---------- Посещения ----------
     def register_visit(self, membership_id: int, visit_date: str,
                        note: str = "") -> int:
         mid = validate_id(membership_id, "ID абонемента")
@@ -79,7 +73,6 @@ class FitnessService:
     def delete_visit(self, vid: int) -> None:
         self.db.delete_visit(validate_id(vid, "ID посещения"))
 
-    # ---------- Аналитика ----------
     def active_memberships(self, on_date: Optional[str] = None):
         d = validate_date(on_date) if on_date else date.today().isoformat()
         return [

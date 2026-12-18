@@ -1,5 +1,3 @@
-"""Модуль доступа к данным (SQLite)."""
-
 import os
 import sqlite3
 from contextlib import contextmanager
@@ -7,9 +5,7 @@ from typing import List, Optional
 
 DB_PATH = os.path.join(os.path.dirname(__file__), "..", "data", "fitness.db")
 
-
 class Database:
-    """Обёртка над SQLite: соединение, схема, базовые запросы."""
 
     def __init__(self, db_path: str = DB_PATH):
         self.db_path = os.path.abspath(db_path)
@@ -64,7 +60,6 @@ class Database:
                 """
             )
 
-    # ---------- Клиенты ----------
     def add_client(self, full_name: str, phone: str) -> int:
         with self.connect() as conn:
             cur = conn.execute(
@@ -90,7 +85,6 @@ class Database:
         with self.connect() as conn:
             conn.execute("DELETE FROM clients WHERE id = ?", (cid,))
 
-    # ---------- Абонементы ----------
     def add_membership(self, client_id: int, title: str, start_date: str,
                        end_date: str, visits_total: int, price: float) -> int:
         with self.connect() as conn:
@@ -135,7 +129,6 @@ class Database:
                 (mid,),
             )
 
-    # ---------- Посещения ----------
     def register_visit(self, membership_id: int, visit_date: str, note: str = "") -> int:
         """Списывает посещение и создаёт запись в одной транзакции."""
         with self.connect() as conn:

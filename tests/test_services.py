@@ -13,7 +13,6 @@ def service(tmp_path):
 
 @pytest.fixture()
 def sample(service):
-    """Готовый набор: клиент + активный абонемент."""
     cid = service.create_client("Иванов Иван", "+79991234567")
     mid = service.create_membership(
         cid, "Месячный", "2026-11-01", "2026-12-31", 12, 5000
@@ -44,18 +43,15 @@ def test_register_visit_decreases_balance(service, sample):
 
 
 def test_register_visit_out_of_range(service, sample):
-    # Посещение вне срока действия абонемента (абонемент до 31 декабря)
     with pytest.raises(ValueError):
         service.register_visit(sample["membership_id"], "2027-05-01")
 
 
 def test_register_visit_when_empty(service, sample):
     mid = sample["membership_id"]
-    # Тратим все 12 посещений
     for _ in range(12):
         service.register_visit(mid, "2026-11-15")
 
-    # 13-е посещение должно выдать ошибку
     with pytest.raises(ValueError):
         service.register_visit(mid, "2026-11-16")
 

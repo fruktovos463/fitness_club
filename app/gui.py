@@ -1,5 +1,3 @@
-"""Графический интерфейс приложения в стиле Discord."""
-
 import tkinter as tk
 from tkinter import ttk, messagebox
 from datetime import date
@@ -7,23 +5,22 @@ from datetime import date
 from .services import FitnessService
 from .validators import ValidationError
 
-# Цветовая палитра Discord
-DISCORD_BG = "#313338"        # Основной фон (серый)
-DISCORD_SIDEBAR = "#2b2d31"   # Боковая панель (темнее)
-DISCORD_HEADER = "#1e1f22"    # Верхняя панель (самая темная)
-DISCORD_TEXT = "#dbdee1"      # Основной текст (светло-серый)
-DISCORD_MUTED = "#949ba4"     # Второстепенный текст
-DISCORD_BLURPLE = "#5865F2"   # Акцентный синий (Blurple)
-DISCORD_BLURPLE_HOVER = "#4752c4" # Кнопка при наведении
-DISCORD_GREEN = "#23a55a"     # Зеленый (успех)
-DISCORD_RED = "#da373c"       # Красный (ошибка)
+DISCORD_BG = "#313338"
+DISCORD_SIDEBAR = "#2b2d31"
+DISCORD_HEADER = "#1e1f22"
+DISCORD_TEXT = "#dbdee1"
+DISCORD_MUTED = "#949ba4"
+DISCORD_BLURPLE = "#5865F2"
+DISCORD_BLURPLE_HOVER = "#4752c4"
+DISCORD_GREEN = "#23a55a"
+DISCORD_RED = "#da373c"
 
 
 class FitnessApp(tk.Tk):
     def __init__(self):
         super().__init__()
         self.service = FitnessService()
-        self.title("Fitness Club — Discord Style")
+        self.title("Fitness Club - Система учёта абонементов фитнес-клуба")
         self.geometry("1050x650")
 
         self.style = ttk.Style(self)
@@ -31,24 +28,19 @@ class FitnessApp(tk.Tk):
         self._build_ui()
 
     def _apply_discord_theme(self):
-        """Настройка стилей под Discord."""
         self.style.theme_use("clam")
         self.configure(bg=DISCORD_BG)
 
-        # Общие настройки
         self.style.configure(".", background=DISCORD_BG, foreground=DISCORD_TEXT, font=("Segoe UI", 10))
 
-        # Фреймы
         self.style.configure("TFrame", background=DISCORD_BG)
         self.style.configure("Sidebar.TFrame", background=DISCORD_SIDEBAR)
         self.style.configure("Header.TFrame", background=DISCORD_HEADER)
 
-        # Текст
         self.style.configure("TLabel", background=DISCORD_BG, foreground=DISCORD_TEXT)
         self.style.configure("Header.TLabel", font=("Segoe UI", 16, "bold"), foreground="#ffffff")
         self.style.configure("Muted.TLabel", foreground=DISCORD_MUTED)
 
-        # Кнопки (Blurple)
         self.style.configure("Accent.TButton",
                              background=DISCORD_BLURPLE,
                              foreground="#ffffff",
@@ -57,7 +49,6 @@ class FitnessApp(tk.Tk):
         self.style.map("Accent.TButton",
                        background=[("active", DISCORD_BLURPLE_HOVER)])
 
-        # Обычные кнопки (серые)
         self.style.configure("TButton",
                              background=DISCORD_SIDEBAR,
                              foreground=DISCORD_TEXT,
@@ -65,14 +56,12 @@ class FitnessApp(tk.Tk):
         self.style.map("TButton",
                        background=[("active", DISCORD_BG)])
 
-        # Поля ввода
         self.style.configure("TEntry",
                              fieldbackground=DISCORD_HEADER,
                              foreground="#ffffff",
                              insertcolor="#ffffff",
                              borderwidth=0)
 
-        # Таблицы (Treeview) как каналы Discord
         self.style.configure("Treeview",
                              background=DISCORD_BG,
                              foreground=DISCORD_TEXT,
@@ -89,7 +78,6 @@ class FitnessApp(tk.Tk):
                        background=[("selected", DISCORD_HEADER)],
                        foreground=[("selected", "#ffffff")])
 
-        # Вкладки (Стилизуем как боковую панель)
         self.style.configure("TNotebook", background=DISCORD_SIDEBAR, borderwidth=0)
         self.style.configure("TNotebook.Tab",
                              background=DISCORD_SIDEBAR,
@@ -101,36 +89,29 @@ class FitnessApp(tk.Tk):
                        foreground=[("selected", "#ffffff")])
 
     def _build_ui(self):
-        # Настраиваем сетку для окна
         self.grid_rowconfigure(0, weight=1)
         self.grid_columnconfigure(0, weight=1)
 
         self.notebook = ttk.Notebook(self)
         self.notebook.grid(row=0, column=0, sticky="nsew")
 
-        # --- Вкладка 1: Клиенты ---
         self.tab_clients = ttk.Frame(self.notebook)
         self.notebook.add(self.tab_clients, text="👥 Клиенты")
         self._build_clients_tab()
 
-        # --- Вкладка 2: Абонементы ---
         self.tab_memberships = ttk.Frame(self.notebook)
         self.notebook.add(self.tab_memberships, text="🎫 Абонементы")
         self._build_memberships_tab()
 
-        # --- Вкладка 3: Посещения ---
         self.tab_visits = ttk.Frame(self.notebook)
         self.notebook.add(self.tab_visits, text="🏃 Посещения")
         self._build_visits_tab()
 
-        # --- Вкладка 4: Статистика ---
         self.tab_stats = ttk.Frame(self.notebook)
         self.notebook.add(self.tab_stats, text="📊 Статистика")
         self._build_stats_tab()
 
-    # ================= КЛИЕНТЫ =================
     def _build_clients_tab(self):
-        # Верхняя панель (как в Discord, где отображается имя канала)
         header = ttk.Frame(self.tab_clients, style="Header.TFrame", padding=(15, 10))
         header.pack(fill="x")
         ttk.Label(header, text="# клиенты", style="Header.TLabel", background=DISCORD_HEADER).pack(side="left")
@@ -187,7 +168,6 @@ class FitnessApp(tk.Tk):
 
         ttk.Button(frame, text="Сохранить", style="Accent.TButton", command=save).pack(fill="x")
 
-    # ================= АБОНЕМЕНТЫ =================
     def _build_memberships_tab(self):
         header = ttk.Frame(self.tab_memberships, style="Header.TFrame", padding=(15, 10))
         header.pack(fill="x")
@@ -274,7 +254,6 @@ class FitnessApp(tk.Tk):
         except (ValidationError, ValueError) as e:
             messagebox.showerror("Ошибка", str(e))
 
-    # ================= ПОСЕЩЕНИЯ =================
     def _build_visits_tab(self):
         header = ttk.Frame(self.tab_visits, style="Header.TFrame", padding=(15, 10))
         header.pack(fill="x")
@@ -304,7 +283,6 @@ class FitnessApp(tk.Tk):
                 v["membership_title"], v["note"]
             ))
 
-    # ================= СТАТИСТИКА =================
     def _build_stats_tab(self):
         header = ttk.Frame(self.tab_stats, style="Header.TFrame", padding=(15, 10))
         header.pack(fill="x")
@@ -329,7 +307,6 @@ class FitnessApp(tk.Tk):
             f"💰 Суммарная выручка: {s['income']} руб."
         )
         self.lbl_stats.config(text=text)
-
 
 if __name__ == "__main__":
     app = FitnessApp()

@@ -1,5 +1,3 @@
-"""Классы-модели данных (ООП)."""
-
 from dataclasses import dataclass
 from datetime import date
 from typing import Optional
@@ -7,7 +5,6 @@ from typing import Optional
 
 @dataclass
 class Client:
-    """Клиент фитнес-клуба."""
     id: Optional[int]
     full_name: str
     phone: str
@@ -21,10 +18,8 @@ class Client:
     def __str__(self) -> str:
         return f"#{self.id} {self.full_name} ({self.phone})"
 
-
 @dataclass
 class Membership:
-    """Абонемент клиента."""
     id: Optional[int]
     client_id: int
     title: str
@@ -48,7 +43,6 @@ class Membership:
             raise ValueError("Стоимость не может быть отрицательной")
 
     def is_active(self, on_date: Optional[str] = None) -> bool:
-        """Проверка срока действия абонемента на дату."""
         today = date.fromisoformat(on_date) if on_date else date.today()
         start = date.fromisoformat(self.start_date)
         end = date.fromisoformat(self.end_date)
@@ -62,10 +56,9 @@ class Membership:
 
 @dataclass
 class Visit:
-    """Факт посещения клиентом занятия по абонементу."""
     id: Optional[int]
     membership_id: int
-    visit_date: str        # YYYY-MM-DD
+    visit_date: str       
     note: str = ""
 
     def __post_init__(self):

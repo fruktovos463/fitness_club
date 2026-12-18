@@ -1,22 +1,18 @@
-"""Консольный пользовательский интерфейс с интерактивным меню."""
-
 import os
 import sys
 
 from .services import FitnessService
 from .validators import ValidationError, validate_id
 
-# Включаем поддержку цветов и спецсимволов в Windows
 os.system("")
 
-# Цветовые коды ANSI
-C_HEADER = "\033[96m"  # Голубой
-C_MENU = "\033[93m"    # Желтый
-C_OK = "\033[92m"      # Зеленый
-C_ERR = "\033[91m"     # Красный
-C_TABLE = "\033[94m"   # Синий
-C_SELECT = "\033[30;46m" # Черный на голубом (выделение)
-C_RESET = "\033[0m"    # Сброс цвета
+C_HEADER = "\033[96m"
+C_MENU = "\033[93m"
+C_OK = "\033[92m"
+C_ERR = "\033[91m"
+C_TABLE = "\033[94m"
+C_SELECT = "\033[30;46m"
+C_RESET = "\033[0m"
 
 
 class ConsoleInterface:
@@ -27,9 +23,7 @@ class ConsoleInterface:
     def _input(prompt: str) -> str:
         return input(f"{C_MENU}{prompt}{C_RESET}").strip()
 
-    # ---------- ИНТЕРАКТИВНОЕ МЕНЮ ----------
     def _interactive_menu(self) -> str:
-        """Отрисовка меню со стрелками. Возвращает выбранный пункт."""
         options = [
             ("1", "Клиенты: список"), ("2", "Клиенты: добавить"),
             ("3", "Клиенты: редактировать"), ("4", "Клиенты: удалить"),
@@ -44,7 +38,6 @@ class ConsoleInterface:
 
         current_idx = 0
         while True:
-            # Очистка консоли перед перерисовкой
             os.system('cls' if os.name == 'nt' else 'clear')
 
             print(f"{C_HEADER}╔══════════════════════════════════════════════════════╗")
@@ -53,7 +46,6 @@ class ConsoleInterface:
 
             for i, (key, text) in enumerate(options):
                 if i == current_idx:
-                    # Выделяем текущий пункт цветом
                     print(f"║  {C_SELECT} ► {key:>2}. {text:<46} {C_RESET} ║")
                 else:
                     print(f"║     {C_MENU}{key:>2}.{C_HEADER} {text:<46} ║")
@@ -61,24 +53,21 @@ class ConsoleInterface:
             print(f"╚══════════════════════════════════════════════════════╝{C_RESET}")
             print(f"{C_MENU}Используйте стрелки ↑ ↓ и клавишу Enter для выбора.{C_RESET}")
 
-            # Считываем нажатие клавиши (работает в Windows)
             if os.name == 'nt':
                 import msvcrt
                 key = msvcrt.getch()
-                if key == b'\xe0': # Стрелка
+                if key == b'\xe0':
                     key = msvcrt.getch()
-                    if key == b'H': # Вверх
+                    if key == b'H':
                         current_idx = (current_idx - 1) % len(options)
-                    elif key == b'P': # Вниз
+                    elif key == b'P':
                         current_idx = (current_idx + 1) % len(options)
-                elif key == b'\r': # Enter
+                elif key == b'\r':
                     return options[current_idx][0]
             else:
-                # Заглушка для Linux/Mac (если запустите там)
                 choice = input(f"Введите номер пункта: ")
                 return choice
 
-    # ---------- Вывод таблиц ----------
     def _show_clients(self, rows) -> None:
         if not rows:
             print(f"{C_ERR}Клиентов нет.{C_RESET}")
@@ -112,7 +101,6 @@ class ConsoleInterface:
             print(f"{C_TABLE}│{C_RESET} {v['id']:>4} {C_TABLE}│{C_RESET} {v['visit_date']:<10} {C_TABLE}│{C_RESET} {v['client_name']:<20} {C_TABLE}│{C_RESET} {v['membership_title']:<15} {C_TABLE}│{C_RESET} {(v['note'] or ''):<20} {C_TABLE}│{C_RESET}")
         print(f"{C_TABLE}└──────┴────────────┴──────────────────────┴─────────────────┴──────────────────────┘{C_RESET}")
 
-    # ---------- Команды ----------
     def list_clients(self):
         self._show_clients(self.service.list_clients())
         input(f"\n{C_MENU}Нажмите Enter, чтобы вернуться в меню...{C_RESET}")
